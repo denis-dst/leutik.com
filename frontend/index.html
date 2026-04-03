@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik.com - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/auth_helper.js"></script>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="window.location='/'">LEUTIK<span>.COM</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/my-tickets">My Tickets</a>
+            <a href="#">Support</a>
+        </div>
+        <div class="user-box">
+            <a href="#" class="btn btn-outline" id="auth-btn">Sign In</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Beyond the Ordinary</h1>
+            <p style="opacity: 0.8; font-size: 1.2rem;">Discover events that move you.</p>
+            <div style="max-width: 600px; margin: 40px auto 0; position: relative;">
+                <input type="text" placeholder="Search events, artists or venues..." style="border-radius: 50px; padding-left: 25px; padding-right: 120px; font-size: 1.1rem; height: 60px;">
+                <button class="btn btn-primary" style="position: absolute; right: 8px; top: 8px; padding: 12px 25px;">Search</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" id="browse">
+        <div class="filters">
+            <button class="btn filter-btn active">All</button>
+            <button class="btn filter-btn">Music</button>
+            <button class="btn filter-btn">Tech</button>
+            <button class="btn filter-btn">Sports</button>
+            <button class="btn filter-btn">Arts</button>
+        </div>
+
+        <h2>Live Events</h2>
+        <div class="grid" id="event-grid">
+            <!-- Simulated Loading -->
+            <div class="card" onclick="window.location='/event/1'">
+                <div class="poster-wrap">
+                    <img src="/static/poster-1.png" alt="Concert">
+                </div>
+                <div class="card-info">
+                    <h3>Electronic Future 2026</h3>
+                    <div class="card-meta">
+                        <span>📅 Dec 12, 2026</span>
+                        <span>📍 GBK Stadium, ID</span>
+                    </div>
+                    <div style="margin-top: 15px; font-weight: 700; color: var(--accent);">Starts from Rp 250.000</div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="window.location='/event/2'">
+                <div class="poster-wrap">
+                    <img src="/static/poster-2.png" alt="Tech">
+                </div>
+                <div class="card-info">
+                    <h3>Neo-Innovate Summit</h3>
+                    <div class="card-meta">
+                        <span>📅 Oct 05, 2026</span>
+                        <span>📍 Digital Palace, SG</span>
+                    </div>
+                    <div style="margin-top: 15px; font-weight: 700; color: var(--accent);">Starts from Rp 1.500.000</div>
+                </div>
+            </div>
+
+            <!-- Injecting real data if possible -->
+        </div>
+    </div>
+
+    <script src="/auth_helper.js"></script>
+    <script>
+        // Placeholder for real data fetch
+        const EVENT_URL = "http://localhost:8002";
+        async function fetchEvents() {
+            try {
+                const res = await fetch(`${EVENT_URL}/events`);
+                const events = await res.json();
+                const container = document.getElementById('event-grid');
+                container.innerHTML = '';
+                
+                events.forEach(ev => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.onclick = () => window.location = `/event/${ev.id}`;
+                    card.innerHTML = `
+                        <div class="poster-wrap">
+                            <img src="/static/poster-${Math.random() > 0.5 ? '1' : '2'}.png" alt="${ev.name}">
+                        </div>
+                        <div class="card-info">
+                            <h3>${ev.name}</h3>
+                            <div class="card-meta">
+                                <span>📅 ${new Date(ev.start_time).toLocaleDateString()}</span>
+                                <span>📍 ${ev.location}</span>
+                            </div>
+                            <div style="margin-top: 15px; font-weight: 700; color: var(--accent);">
+                                Starts from ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumSignificantDigits: 3 }).format(ev.categories[0].price)}
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Error loading events", error);
+            }
+        }
+        fetchEvents();
+    </script>
+</body>
+</html>

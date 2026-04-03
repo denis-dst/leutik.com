@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik Security - Fraud Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --card: #151921;
+            --border: #232a35;
+            --primary: #818cf8; /* Indigo */
+            --danger: #f87171; /* Red */
+            --warning: #fbbf24; /* Yellow */
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            margin: 0; font-family: 'Inter', sans-serif;
+            background: var(--bg); color: var(--text-main);
+            display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 260px; background: #0f172a; border-right: 1px solid var(--border);
+            padding: 30px 20px; display: flex; flex-direction: column;
+        }
+        .logo { font-weight: 800; font-size: 1.2rem; margin-bottom: 40px; color: var(--primary); }
+
+        nav a {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            color: var(--text-muted); text-decoration: none; border-radius: 8px;
+            margin-bottom: 5px; font-size: 0.9rem; font-weight: 600;
+        }
+        nav a.active { background: rgba(129, 140, 248, 0.1); color: var(--primary); }
+        nav a:hover:not(.active) { background: rgba(255,255,255,0.03); color: #fff; }
+
+        /* Main */
+        main { flex: 1; overflow-y: auto; padding: 40px; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .status-badge { background: rgba(248, 113, 113, 0.1); color: var(--danger); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; border: 1px solid rgba(248, 113, 113, 0.2); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); padding: 25px; border-radius: 16px; }
+        .stat-card h4 { margin: 0 0 10px 0; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 800; }
+
+        .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        .panel { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 25px; }
+        .panel h3 { margin: 0 0 20px 0; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+
+        /* Alert Feed */
+        .alert-item {
+            padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .alert-item.high { border-left: 4px solid var(--danger); }
+        .alert-item.mid { border-left: 4px solid var(--warning); }
+        .alert-item .info p { margin: 0; font-size: 0.9rem; font-weight: 600; }
+        .alert-item .info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 0.75rem; color: var(--text-muted); padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        td { padding: 12px 0; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.03); }
+
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">LEUTIK SECURITY</div>
+        <nav>
+            <a href="#" class="active">🛡️ Fraud Overview</a>
+            <a href="#">🔍 Investigation</a>
+            <a href="#">🚫 Blacklist</a>
+            <a href="#">📋 System Logs</a>
+            <a href="#">⚙️ Preferences</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1 style="margin: 0; font-size: 1.8rem;">Fraud Detection Center</h1>
+                <p style="color: var(--text-muted); margin: 5px 0 0 0;">Monitoring 6 active gates across Jakarta</p>
+            </div>
+            <div class="status-badge">● LIVE THREAD PROTECTION ACTIVE</div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Duplicate Scans</h4>
+                <div class="value" style="color: var(--danger);">124</div>
+            </div>
+            <div class="stat-card">
+                <h4>Suspicious Patterns</h4>
+                <div class="value" style="color: var(--warning);">42</div>
+            </div>
+            <div class="stat-card">
+                <h4>Blacklisted Detected</h4>
+                <div class="value">08</div>
+            </div>
+            <div class="stat-card">
+                <h4>Total Scans Today</h4>
+                <div class="value">142,501</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="panel">
+                <h3>Live Activity Heatmap</h3>
+                <canvas id="fraudChart" height="150"></canvas>
+                
+                <h3 style="margin-top: 40px;">Recent Security Events</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>EVENT</th>
+                            <th>LOCUS</th>
+                            <th>TICKET ID</th>
+                            <th>SEVERITY</th>
+                            <th>TIME</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Rapid Scan Failure</td>
+                            <td>GATE-04</td>
+                            <td>LTX-A4..12</td>
+                            <td><span style="color: var(--danger)">HIGH</span></td>
+                            <td>22:31:05</td>
+                        </tr>
+                        <tr>
+                            <td>Blacklisted Attempt</td>
+                            <td>GATE-02</td>
+                            <td>LTX-00..FF</td>
+                            <td><span style="color: var(--danger)">CRITICAL</span></td>
+                            <td>22:28:12</td>
+                        </tr>
+                        <tr>
+                            <td>Multiple IN Scan</td>
+                            <td>GATE-01</td>
+                            <td>LTX-BC..44</td>
+                            <td><span style="color: var(--warning)">MID</span></td>
+                            <td>22:25:40</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <h3>Priority Alerts</h3>
+                <div class="alert-item high">
+                    <div class="info">
+                        <p>Brute Force Attempt</p>
+                        <span>Origin: 192.168.1.45 | Auth Service</span>
+                    </div>
+                </div>
+                <div class="alert-item high">
+                    <div class="info">
+                        <p>Serial Reuse Detected</p>
+                        <span>Ticket: LTX-Z8..99 | GATE-05</span>
+                    </div>
+                </div>
+                <div class="alert-item mid">
+                    <div class="info">
+                        <p>Unexpected Gate Jump</p>
+                        <span>User scanned @ G01 then @ G06 in 2s</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 40px;">System Health</h3>
+                <div style="font-size: 0.8rem; margin-bottom: 10px; display: flex; justify-content: space-between;">
+                    <span>Database Latency</span>
+                    <span>12ms</span>
+                </div>
+                <div style="width: 100%; height: 4px; background: #222; border-radius: 2px;">
+                    <div style="width: 15%; height: 100%; background: var(--primary);"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const FRAUD_URL = "http://localhost:8006";
+
+        async function loadAlerts() {
+            try {
+                const res = await fetch(`${FRAUD_URL}/alerts`);
+                const alerts = await res.json();
+                const tbody = document.querySelector('tbody');
+                tbody.innerHTML = '';
+                
+                alerts.forEach(a => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${a.reason}</td>
+                        <td>GATE-XX</td>
+                        <td>LTX-XXXX</td>
+                        <td><span style="color: var(--danger)">${a.severity.toUpperCase()}</span></td>
+                        <td>${new Date(a.detected_at).toLocaleTimeString()}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Update Stats
+                document.querySelector('.stat-card:nth-child(1) .value').innerText = alerts.filter(a => a.reason.includes('Duplicate')).length;
+                document.querySelector('.stat-card:nth-child(3) .value').innerText = alerts.length;
+
+            } catch (e) {
+                console.error("Error loading alerts", e);
+            }
+        }
+
+        const ctx = document.getElementById('fraudChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['18:00', '19:00', '20:00', '21:00', '22:00'],
+                datasets: [{
+                    label: 'Anomalies Detected',
+                    data: [5, 12, 18, 32, 24],
+                    backgroundColor: '#f87171',
+                    borderRadius: 8
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } } }
+        });
+
+        loadAlerts();
+        setInterval(loadAlerts, 5000); // Live update
+    </script>
+</body>
+</html>

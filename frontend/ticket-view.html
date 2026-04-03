@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik.com - Your Ticket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .conf-header { text-align: center; margin-bottom: 60px; color: var(--accent); font-weight: 700; }
+        .wallet-btns { display: flex; gap: 15px; justify-content: center; margin-top: 40px; }
+        .wallet-btn { background: #000; border: 1px solid #333; padding: 12px 25px; border-radius: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s; }
+        .wallet-btn:hover { background: #111; border-color: #555; }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #050505 0%, #111 100%);">
+
+    <nav>
+        <div class="logo" onclick="window.location='/'">LEUTIK<span>.COM</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/my-tickets">My Tickets</a>
+            <a href="#">Support</a>
+        </div>
+        <div class="user-box">
+             <a href="#" class="btn btn-outline" onclick="window.location='/'">Go Home</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="conf-header">
+            <h2 style="font-size: 2.5rem; margin-bottom: 5px;">Payment Successful!</h2>
+            <p style="color: #fff; font-weight: 400; opacity: 0.8;">Your ticket has been generated and sent to your email.</p>
+        </div>
+
+        <div class="ticket-card">
+            <div class="ticket-header">
+                <h3 style="margin: 0; font-size: 1.4rem;">VVIP ADMISSION</h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 0.85rem;">ELECTRONIC FUTURE - DEC 12, 2026</p>
+            </div>
+            <div class="ticket-body">
+                <div id="qrcode" class="qr-code">
+                    <!-- QR Code generated here -->
+                </div>
+                <div style="font-size: 1.1rem; font-weight: 800; letter-spacing: 2px;">LTX-7DE2-B80A</div>
+                <p style="font-size: 0.8rem; margin-top: 10px; color: #666;">SCAN AT VVIP GATE ONLY</p>
+            </div>
+            <div class="ticket-footer">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600;">
+                    <span>GBK STADIUM</span>
+                    <span>DOORS OPEN: 18:00</span>
+                </div>
+                <div style="opacity: 0.7; font-size: 0.7rem;">Issued to: Denispedia | Ref: 0X928..22</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <button class="btn btn-primary" style="padding: 15px 40px; font-size: 1.1rem;" onclick="alert('Downloading PDF...')">Download PDF Ticket</button>
+            
+            <div class="wallet-btns">
+                <div class="wallet-btn">
+                     <span style="font-size: 0.85rem;">Add to Apple Wallet</span>
+                </div>
+                <div class="wallet-btn">
+                     <span style="font-size: 0.85rem;">Add to Google Wallet</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TICKETING_URL = "http://localhost:8004";
+        const orderId = localStorage.getItem('lastOrderId');
+
+        async function loadTicket() {
+            if (!orderId) {
+                alert("No order found");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${TICKETING_URL}/order-tickets/${orderId}`);
+                const tickets = await res.json();
+                
+                if (tickets.length > 0) {
+                    const t = tickets[0]; // Showing first ticket for now
+                    
+                    document.querySelector('.ticket-header h3').innerText = t.category_name.toUpperCase() + " ADMISSION";
+                    document.querySelector('.ticket-header p').innerText = `${t.event_name.toUpperCase()} - ${new Date(t.date).toLocaleDateString()}`;
+                    document.querySelector('.ticket-body div:nth-child(2)').innerText = t.serial;
+                    document.querySelector('.ticket-footer span:nth-child(1)').innerText = t.location.toUpperCase();
+                    document.querySelector('.ticket-footer div:nth-child(2)').innerText = "Issued to: Denispedia | Ref: " + t.id.slice(0,8);
+
+                    // Generate QR
+                    document.getElementById("qrcode").innerHTML = "";
+                    new QRCode(document.getElementById("qrcode"), {
+                        text: t.qr,
+                        width: 200,
+                        height: 200,
+                        colorDark : "#000000",
+                        colorLight : "#ffffff",
+                        correctLevel : QRCode.CorrectLevel.H
+                    });
+                }
+            } catch (e) {
+                console.error("Error loading ticket", e);
+            }
+        }
+
+        loadTicket();
+    </script>
+</body>
+</html>

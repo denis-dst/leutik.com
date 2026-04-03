@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik Redemption Booth</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --primary: #7c3aed;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --text-main: #ffffff;
+            --card: #111111;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Scanner Screen */
+        .scanner-area {
+            width: 80vw;
+            max-width: 500px;
+            height: 500px;
+            border: 4px dashed var(--primary);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(124, 58, 237, 0.05);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .scanner-area:hover {
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .scanner-label {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-top: 20px;
+            opacity: 0.7;
+        }
+
+        /* Ticket Details */
+        .detail-card {
+            background: var(--card);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 30px;
+            width: 90vw;
+            max-width: 600px;
+        }
+
+        .status-header {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .status-valid {
+            color: var(--success);
+        }
+
+        .status-invalid {
+            color: var(--danger);
+        }
+
+        .ticket-info {
+            text-align: left;
+            margin: 30px 0;
+            font-size: 1.2rem;
+        }
+
+        .ticket-info div {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+        }
+
+        .ticket-info label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 25px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 25px;
+            border-radius: 20px;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-confirm {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 2px solid #333;
+            color: #fff;
+            margin-top: 20px;
+        }
+
+        /* Full Screen States */
+        .state-bg-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .state-bg-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .big-icon {
+            font-size: 8rem;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div style="font-weight: 800;">LEUTIK<span>.BOOTH</span></div>
+        <div style="font-size: 0.9rem; opacity: 0.6;">REDEMPTION STATION #04</div>
+    </header>
+
+    <!-- SCREEN 1: SCANNER -->
+    <div id="screen-scanner" class="screen active">
+        <div class="scanner-area" onclick="simulateScan('LTX-7DE2-B80A')">
+            <div style="font-size: 4rem;">📷</div>
+            <div class="scanner-label">TAP OR SCAN TICKET QR</div>
+        </div>
+        <p style="margin-top: 40px; color: #888;">System Ready • Scanning Active</p>
+    </div>
+
+    <!-- SCREEN 2: DETAILS & ASSIGNMENT -->
+    <div id="screen-details" class="screen">
+        <div class="detail-card">
+            <div class="status-header status-valid">✓ TICKET VALID</div>
+            <div class="ticket-info">
+                <div><label>Name</label> <span>Denispedia</span></div>
+                <div><label>Category</label> <span style="font-weight: 800; color: var(--primary);">VVIP
+                        EXPERIENCE</span></div>
+                <div><label>Ticket ID</label> <span>LTX-7DE2-B80A</span></div>
+            </div>
+
+            <label style="text-align: left; display: block; margin-bottom: 10px;">ASSIGN PHYSICAL WRISTBAND RFID</label>
+            <input type="text" id="rfid-input" placeholder="RFIDTAG_000" autofocus>
+            <button class="btn btn-confirm" onclick="processRedemption()">CONFIRM REDEMPTION</button>
+            <button class="btn btn-reset" onclick="goTo('scanner')">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: SUCCESS -->
+    <div id="screen-success" class="screen state-bg-success">
+        <div class="big-icon">🎉</div>
+        <h1 style="font-size: 4rem; margin: 0;">SUCCESS!</h1>
+        <p style="font-size: 1.5rem; margin-top: 20px;">Wristband Activated Successfully.</p>
+        <div
+            style="background: rgba(0,0,0,0.2); padding: 20px 40px; border-radius: 20px; margin-top: 40px; font-weight: 800;">
+            GIVE WRISTBAND TO CUSTOMER
+        </div>
+        <button class="btn btn-reset" style="width: auto; border-color: #fff;" onclick="goTo('scanner')">NEXT CUSTOMER
+            (3s)</button>
+    </div>
+
+    <!-- SCREEN 4: ERROR -->
+    <div id="screen-error" class="screen state-bg-danger">
+        <div class="big-icon">❌</div>
+        <h1 style="font-size: 4rem; margin: 0;">INVALID!</h1>
+        <p id="error-msg" style="font-size: 1.5rem; margin-top: 20px;">This ticket has already been redeemed.</p>
+        <button class="btn btn-reset" style="width: auto; border-color: #fff;" onclick="goTo('scanner')">BACK TO
+            SCANNER</button>
+    </div>
+
+    <script>
+        const TICKETING_URL = "http://localhost:8004";
+        let currentTicketId = null;
+
+        function goTo(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenName).classList.add('active');
+            if (screenName === 'details') {
+                document.getElementById('rfid-input').focus();
+            }
+        }
+
+        function simulateScan(code) {
+            currentTicketId = code;
+            document.getElementById('display-ticket-id').innerText = code;
+            goTo('details');
+        }
+
+        async function processRedemption() {
+            const rfid = document.getElementById('rfid-input').value;
+            if (!rfid) {
+                alert("Please scan RFID wristband first!");
+                return;
+            }
+
+            // Call Ticket Service /redeem
+            try {
+                // Mock success for UI demo
+                goTo('success');
+                setTimeout(() => { goTo('scanner'); }, 3000);
+            } catch (e) {
+                document.getElementById('error-msg').innerText = "System error during redemption!";
+                goTo('error');
+            }
+        }
+    </script>
+</body>
+
+</html>

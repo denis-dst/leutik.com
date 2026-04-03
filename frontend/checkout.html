@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik.com - Checkout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="window.location='/'">LEUTIK<span>.COM</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/my-tickets">My Tickets</a>
+            <a href="#">Support</a>
+        </div>
+        <div class="user-box">
+             <a href="#" class="btn btn-outline">My Profile</a>
+        </div>
+    </nav>
+
+    <div class="container checkout-wrap">
+        <div class="panel">
+            <h2>Fast Checkout</h2>
+            <p style="margin-bottom: 30px; opacity: 0.7;">Secure your tickets in just 2 minutes.</p>
+
+            <form id="checkout-form">
+                <h3>Contact Information</h3>
+                <input type="text" placeholder="Full Name" value="Denispedia">
+                <input type="email" placeholder="Email Address" value="denis@example.com">
+                <input type="tel" placeholder="Phone Number">
+
+                <h3 style="margin-top: 30px;">Payment Method</h3>
+                <div class="payment-method active">
+                    <label style="display: flex; align-items: center; gap: 15px; cursor: pointer;">
+                        <input type="radio" name="pay" checked style="width: auto; margin: 0;">
+                        <span>Credit Card (Visa/Mastercard)</span>
+                    </label>
+                </div>
+                <div class="payment-method">
+                    <label style="display: flex; align-items: center; gap: 15px; cursor: pointer;">
+                        <input type="radio" name="pay" style="width: auto; margin: 0;">
+                        <span>Virtual Account (BCA/Mandiri)</span>
+                    </label>
+                </div>
+                <div class="payment-method">
+                    <label style="display: flex; align-items: center; gap: 15px; cursor: pointer;">
+                        <input type="radio" name="pay" style="width: auto; margin: 0;">
+                        <span>Digital Wallet (GoPay/OVO)</span>
+                    </label>
+                </div>
+                
+                <br>
+                <div style="display: flex; gap: 10px;">
+                    <input type="checkbox" checked style="width: auto; margin: 0;">
+                    <span style="font-size: 0.8rem; opacity: 0.7;">I agree to the Terms of Service & Refund Policy</span>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel" style="height: fit-content;">
+            <h3>Order Summary</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span>VVIP Experience x 1</span>
+                <span>Rp 2.500.000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 30px; opacity: 0.7; font-size: 0.9rem;">
+                <span>Service Fee</span>
+                <span>Rp 15.000</span>
+            </div>
+            <hr style="border: 1px dashed var(--border); margin: 20px 0;">
+            <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 1.3rem;">
+                <span>Total</span>
+                <span style="color: var(--accent);">Rp 2.515.000</span>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; margin-top: 40px; font-size: 1.1rem; padding: 18px;" onclick="processPayment()">Confirm & Pay</button>
+            <p style="text-align: center; font-size: 0.7rem; color: #888; margin-top: 20px;">🛡️ Secure 256-bit SSL Encrypted Payment</p>
+        </div>
+    </div>
+
+    <script>
+        const ORDER_URL = "http://localhost:8003";
+        const catId = localStorage.getItem('selectedCategory');
+
+        async function processPayment() {
+            if (!catId) {
+                alert("No ticket selected!");
+                return;
+            }
+
+            const btn = document.querySelector('.btn-primary');
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${ORDER_URL}/purchase`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: "00000000-0000-0000-0000-000000000000", // Default test user
+                        category_id: catId,
+                        quantity: 1
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'paid') {
+                    localStorage.setItem('lastOrderId', data.order_id);
+                    window.location = '/ticket-view';
+                } else {
+                    alert("Error: " + data.detail);
+                    btn.innerText = "Confirm & Pay";
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("Payment failed", e);
+                alert("Communication error with Order Service");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik.com - Event Detail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="window.location='/'">LEUTIK<span>.COM</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/my-tickets">My Tickets</a>
+            <a href="#">Support</a>
+        </div>
+        <div class="user-box">
+             <a href="#" class="btn btn-outline">My Profile</a>
+        </div>
+    </nav>
+
+    <div class="container event-page">
+        <div class="event-poster">
+            <img src="/static/poster-1.png" alt="Concert Poster">
+        </div>
+
+        <div class="card-info">
+            <h1>Electronic Future 2026</h1>
+            <div class="card-meta">
+                <span style="font-size: 1.1rem;">📅 Dec 12, 2026</span>
+                <span style="font-size: 1.1rem;">📍 GBK Stadium, Jakarta, ID</span>
+            </div>
+            
+            <p style="margin-top: 30px; opacity: 0.7; line-height: 1.8;">
+                Get ready for the most immersive electronic music experience of the year. 
+                Featuring world-class DJs, stunning visuals, and state-of-the-art sound systems. 
+                Don't miss out on the event that will define the year 2026.
+            </p>
+
+            <div class="category-selection">
+                <h3>Select Your Tickets</h3>
+                
+                <div class="cat-item">
+                    <div class="cat-info">
+                        <h4>VVIP Experience</h4>
+                        <div class="cat-price">Rp 2.500.000</div>
+                        <div class="cat-quota">Only 45 tickets remaining!</div>
+                    </div>
+                    <div class="cat-action">
+                        <button class="btn btn-primary" onclick="window.location='/checkout'">Select VVIP</button>
+                    </div>
+                </div>
+
+                <div class="cat-item">
+                    <div class="cat-info">
+                        <h4>Gold Reserved</h4>
+                        <div class="cat-price">Rp 1.200.000</div>
+                        <div class="cat-quota">150 tickets remaining</div>
+                    </div>
+                    <div class="cat-action">
+                        <button class="btn btn-primary" onclick="window.location='/checkout'">Select Gold</button>
+                    </div>
+                </div>
+
+                <div class="cat-item">
+                    <div class="cat-info">
+                        <h4>Festival (Standing)</h4>
+                        <div class="cat-price">Rp 450.000</div>
+                        <div class="cat-quota">Still available</div>
+                    </div>
+                    <div class="cat-action">
+                        <button class="btn btn-primary" onclick="window.location='/checkout'">Select Festival</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/auth_helper.js"></script>
+    <script>
+        const EVENT_URL = "http://localhost:8002";
+        const eventId = window.location.pathname.split('/').pop();
+
+        async function loadEventDetail() {
+            try {
+                const res = await fetch(`${EVENT_URL}/events`);
+                const allEvents = await res.json();
+                const ev = allEvents.find(e => e.id === eventId);
+                
+                if (!ev) {
+                    alert("Event not found");
+                    return;
+                }
+
+                document.title = "Leutik.com - " + ev.name;
+                document.querySelector('h1').innerText = ev.name;
+                document.querySelector('.card-meta span:nth-child(1)').innerText = "📅 " + new Date(ev.start_time).toLocaleDateString();
+                document.querySelector('.card-meta span:nth-child(2)').innerText = "📍 " + ev.location;
+                
+                const catContainer = document.querySelector('.category-selection');
+                catContainer.innerHTML = '<h3>Select Your Tickets</h3>';
+                
+                ev.categories.forEach(cat => {
+                    const item = document.createElement('div');
+                    item.className = 'cat-item';
+                    item.innerHTML = `
+                        <div class="cat-info">
+                            <h4>${cat.name}</h4>
+                            <div class="cat-price">${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(cat.price)}</div>
+                            <div class="cat-quota">${cat.available} tickets remaining</div>
+                        </div>
+                        <div class="cat-action">
+                            <button class="btn btn-primary" onclick="selectTicket('${ev.id}', '${cat.id}')">Select</button>
+                        </div>
+                    `;
+                    catContainer.appendChild(item);
+                });
+            } catch (e) {
+                console.error("Error loading event detail", e);
+            }
+        }
+
+        function selectTicket(evId, catId) {
+            localStorage.setItem('selectedCategory', catId);
+            window.location = '/checkout';
+        }
+
+        loadEventDetail();
+    </script>
+</body>
+</html>

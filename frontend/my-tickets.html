@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik.com - My Tickets</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .ticket-list-item { 
+            background: var(--glass); border: 1px solid var(--border); 
+            padding: 25px; border-radius: 20px; display: flex; 
+            justify-content: space-between; align-items: center; 
+            margin-bottom: 20px; transition: 0.3s;
+        }
+        .ticket-list-item:hover { background: rgba(255,255,255,0.08); border-color: var(--main); }
+        .ticket-status { background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; }
+    </style>
+</head>
+<body style="min-height: 100vh; background: #050505;">
+
+    <nav>
+        <div class="logo" onclick="window.location='/'">LEUTIK<span>.COM</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/my-tickets">My Tickets</a>
+            <a href="#">Support</a>
+        </div>
+        <div class="user-box">
+             <a href="#" class="btn btn-outline" id="auth-btn">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 style="font-size: 2.5rem; margin-bottom: 40px;">My Purchased Tickets</h1>
+
+        <div id="ticket-list">
+            <div class="ticket-list-item" onclick="window.location='/ticket-view'">
+                 <div style="display: flex; gap: 25px; align-items: center;">
+                    <img src="/static/poster-1.png" style="width: 80px; height: 110px; border-radius: 12px; object-fit: cover;">
+                    <div>
+                        <h3 style="margin: 0;">Electronic Future 2026</h3>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.6;">Dec 12, 2026 • GBK Stadium</p>
+                        <div style="margin-top: 10px; font-size: 0.85rem; font-weight: 700;">VVIP Experience - Row A</div>
+                    </div>
+                 </div>
+                 <div style="text-align: right;">
+                    <span class="ticket-status">Active</span>
+                    <div style="margin-top: 15px;">
+                        <a href="/ticket-view" class="btn btn-outline">View QR</a>
+                    </div>
+                 </div>
+            </div>
+
+            <div class="ticket-list-item" style="filter: grayscale(1); opacity: 0.6; cursor: auto; border: none; background: rgba(255,255,255,0.02)">
+                 <div style="display: flex; gap: 25px; align-items: center;">
+                    <img src="/static/poster-2.png" style="width: 80px; height: 110px; border-radius: 12px; object-fit: cover;">
+                    <div>
+                        <h3 style="margin: 0;">Neo-Innovate Summit</h3>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Oct 05, 2026 • Digital Palace</p>
+                        <div style="margin-top: 10px; font-size: 0.85rem; font-weight: 700;">Delegate Ticket</div>
+                    </div>
+                 </div>
+                 <div style="text-align: right;">
+                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem;">Used</span>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/auth_helper.js"></script>
+    <script>
+        const ORDER_URL = "http://localhost:8003";
+
+        async function loadMyTickets() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                window.location.href = "/login";
+                return;
+            }
+
+            try {
+                const res = await fetch(`${ORDER_URL}/my-tickets/${userId}`);
+                const tickets = await res.json();
+                const container = document.getElementById('ticket-list');
+                container.innerHTML = '';
+                
+                if (tickets.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; opacity: 0.5;">No tickets found. <a href="/" style="color: var(--accent);">Browse events</a></p>';
+                    return;
+                }
+
+                tickets.forEach(t => {
+                    const item = document.createElement('div');
+                    item.className = 'ticket-list-item';
+                    item.onclick = () => {
+                        localStorage.setItem('lastOrderId', t.ticket_id); // Using ticket object ID context
+                        // Mapping ticket back to order view for simplicity in this flow
+                        // For a better experience, we'd navigate directly to a specific ticket ID view.
+                        window.location = '/ticket-view'; 
+                    };
+                    item.innerHTML = `
+                         <div style="display: flex; gap: 25px; align-items: center;">
+                            <img src="/static/poster-${Math.random() > 0.5 ? '1' : '2'}.png" style="width: 80px; height: 110px; border-radius: 12px; object-fit: cover;">
+                            <div>
+                                <h3 style="margin: 0;">${t.event_name}</h3>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.6;">${new Date(t.date).toLocaleDateString()} • ${t.location}</p>
+                                <div style="margin-top: 10px; font-size: 0.85rem; font-weight: 700;">${t.category}</div>
+                            </div>
+                         </div>
+                         <div style="text-align: right;">
+                            <span class="ticket-status">${t.status.toUpperCase()}</span>
+                            <div style="margin-top: 15px;">
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                         </div>
+                    `;
+                    container.appendChild(item);
+                });
+            } catch (e) {
+                console.error("Error loading tickets", e);
+            }
+        }
+
+        loadMyTickets();
+    </script>
+</body>
+</html>

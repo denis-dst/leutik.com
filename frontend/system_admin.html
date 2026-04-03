@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leutik Admin - System Control</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --sidebar: #0f172a;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --primary: #6366f1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            margin: 0; font-family: 'Inter', sans-serif;
+            background: var(--bg); color: var(--text-main);
+            display: flex; height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 260px; background: var(--sidebar);
+            display: flex; flex-direction: column; color: #fff;
+            padding: 30px 20px;
+        }
+        .logo { font-weight: 800; font-size: 1.4rem; margin-bottom: 40px; }
+        .logo span { color: var(--primary); }
+
+        nav a {
+            padding: 12px 15px; display: flex; align-items: center; gap: 12px;
+            color: #94a3b8; text-decoration: none; border-radius: 10px;
+            margin-bottom: 8px; font-weight: 500; transition: 0.2s;
+        }
+        nav a.active { background: rgba(255,255,255,0.1); color: #fff; }
+        nav a:hover:not(.active) { color: #fff; }
+
+        /* Main Content */
+        main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        
+        .top-bar {
+            height: 70px; background: #fff; border-bottom: 1px solid var(--border);
+            padding: 0 40px; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .container { padding: 40px; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 40px; }
+        .card { 
+            background: #fff; border: 1px solid var(--border); border-radius: 16px; 
+            padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); 
+        }
+        .card h4 { margin: 0 0 8px 0; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+        .card .value { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+
+        .table-wrap { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; background: #f1f5f9; padding: 15px 20px; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+        td { padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: middle; }
+
+        .tag { padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
+        .tag-success { background: #dcfce7; color: #15803d; }
+        .tag-info { background: #e0f2fe; color: #0369a1; }
+        .tag-warning { background: #fef9c3; color: #854d0e; }
+
+        .btn {
+            background: var(--primary); color: #fff; padding: 10px 20px; border: none;
+            border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn:hover { background: #4f46e5; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; }
+
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #e2e8f0; }
+
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">LEUTIK<span>.ADM</span></div>
+        <nav>
+            <a href="#" class="active">🏠 Dashboard Overview</a>
+            <a href="#">👥 User Management</a>
+            <a href="#">🎟️ Event Moderation</a>
+            <a href="#">🏢 Organizer Approval</a>
+            <a href="#">🛠️ Platform Config</a>
+            <a href="#">📜 System Logs</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="top-bar">
+            <strong>Platform Administrator Portal</strong>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <span style="font-size: 0.8rem; font-weight: 600;">Super Admin</span>
+                <div class="avatar" style="background: var(--primary);"></div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="header">
+                <div>
+                    <h1>System Dashboard</h1>
+                    <p style="color: var(--text-muted); margin: 5px 0 0 0;">Unified control for Leutik.com Platform</p>
+                </div>
+                <button class="btn">Download Platform Report</button>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h4>Total Active Users</h4>
+                    <div class="value">128,401</div>
+                    <div style="font-size: 0.75rem; color: #15803d; font-weight: 600;">+12% New Users this month</div>
+                </div>
+                <div class="card">
+                    <h4>Verified Organizers</h4>
+                    <div class="value">1,402</div>
+                    <div style="font-size: 0.75rem; color: #15803d; font-weight: 600;">48 pending approval</div>
+                </div>
+                <div class="card">
+                    <h4>Total GMV</h4>
+                    <div class="value">Rp 82.4B</div>
+                    <div style="font-size: 0.75rem; color: #15803d; font-weight: 600;">Growth +24% YoY</div>
+                </div>
+                <div class="card">
+                    <h4>API Health</h4>
+                    <div class="value" style="color: #10b981;">99.98%</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Avg. Latency: 45ms</div>
+                </div>
+            </div>
+
+            <div class="header">
+                <h2>Event Review Required</h2>
+            </div>
+            
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Organizer Name</th>
+                            <th>Event Title</th>
+                            <th>Categories</th>
+                            <th>Location</th>
+                            <th>Submission Date</th>
+                            <th>Risk Score</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: 600;">Live Nation ID</td>
+                            <td>Summer Soundstage 2026</td>
+                            <td>Festival, VVIP, Early</td>
+                            <td>Istora Senayan</td>
+                            <td>03 Apr 2026</td>
+                            <td><span class="tag tag-success">0.02 (Low)</span></td>
+                            <td style="display: flex; gap: 8px;">
+                                <button class="btn" style="padding: 6px 12px; font-size: 0.8rem;">Approve</button>
+                                <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Reject</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 600;">EO Pro Mandiri</td>
+                            <td>Jakarta Tech Summit</td>
+                            <td>Standard, Delegate</td>
+                            <td>Digital Center</td>
+                            <td>02 Apr 2026</td>
+                            <td><span class="tag tag-info">0.12 (Low)</span></td>
+                            <td style="display: flex; gap: 8px;">
+                                <button class="btn" style="padding: 6px 12px; font-size: 0.8rem;">Approve</button>
+                                <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Reject</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 600;">Indo Event Group</td>
+                            <td>The Great Concert</td>
+                            <td>VVIP, Gold, Silver</td>
+                            <td>Gelora Bung Karno</td>
+                            <td>02 Apr 2026</td>
+                            <td><span class="tag tag-warning">0.55 (High)</span></td>
+                            <td style="display: flex; gap: 8px;">
+                                <button class="btn" style="padding: 6px 12px; font-size: 0.8rem;">Approve</button>
+                                <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Reject</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 style="margin-top: 50px;">Platform System Logs</h2>
+            <div class="table-wrap" style="background: #1e293b; border: none;">
+                <table style="color: #94a3b8;">
+                    <tbody style="font-family: 'Monaco', 'Consolas', monospace; font-size: 0.8rem;">
+                        <tr><td style="border-bottom: 1px solid #334155;">[2026-04-03 22:31:05] <span style="color: #fbbf24;">WARN</span>: High latency detected in Ticketing Service @ LTX-PROD-01</td></tr>
+                        <tr><td style="border-bottom: 1px solid #334155;">[2026-04-03 22:30:12] <span style="color: #10b981;">INFO</span>: Event approved: ID: EV-2291 by admin_01</td></tr>
+                        <tr><td style="border-bottom: 1px solid #334155;">[2026-04-03 22:28:44] <span style="color: #f87171;">ERR</span>: Invalid signature detected in JWT verification (Auth Service)</td></tr>
+                        <tr><td style="border-bottom: 1px solid #334155;">[2026-04-03 22:25:21] <span style="color: #10b981;">INFO</span>: Scaling Scanning Service pods (Auto-scaling event)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const AUTH_URL = "http://localhost:8001";
+        const EVENT_URL = "http://localhost:8002";
+        const ORDER_URL = "http://localhost:8003";
+
+        async function loadAdminData() {
+            try {
+                // 1. Fetch Users
+                const usersRes = await fetch(`${AUTH_URL}/users`);
+                const users = await usersRes.json();
+                document.querySelector('.grid .card:nth-child(1) .value').innerText = users.length;
+
+                // 2. Fetch Organizers
+                const orgsRes = await fetch(`${EVENT_URL}/organizers`);
+                const orgs = await orgsRes.json();
+                document.querySelector('.grid .card:nth-child(2) .value').innerText = orgs.length;
+
+                // 3. Fetch GMV (from Order Service Stats)
+                const statsRes = await fetch(`${ORDER_URL}/stats`);
+                const stats = await statsRes.json();
+                document.querySelector('.grid .card:nth-child(3) .value').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumSignificantDigits: 3 }).format(stats.revenue);
+
+                // 4. Fetch Events for Moderation
+                const eventsRes = await fetch(`${EVENT_URL}/events`);
+                const events = await eventsRes.json();
+                const tbody = document.querySelector('tbody');
+                tbody.innerHTML = '';
+                events.forEach(e => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight: 600;">EO PRO</td>
+                        <td>${e.name}</td>
+                        <td>${e.categories.length} Categories</td>
+                        <td>${e.location}</td>
+                        <td>${new Date(e.start_time).toLocaleDateString()}</td>
+                        <td><span class="tag tag-success">0.05 (Low)</span></td>
+                        <td style="display: flex; gap: 8px;">
+                            <button class="btn" style="padding: 6px 12px; font-size: 0.8rem;">Approve</button>
+                            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Reject</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (error) {
+                console.error("Admin Load Error", error);
+            }
+        }
+
+        loadAdminData();
+        setInterval(loadAdminData, 30000); // 30s sync
+    </script>
+</body>
+</html>
